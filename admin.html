@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Pelson Laptops - Admin</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="header">
+  <a class="logo" href="index.html"><img src="logo.png" alt="Pelson Laptops logo"/><span class="brand">Pelson Laptops</span></a>
+  <strong style="margin-left:auto">Painel Admin</strong>
+</header>
+<main class="admin-wrap">
+  <div id="admin-root">
+    <div class="login">
+      <input id="admin-pass" type="password" placeholder="Senha do admin"/>
+      <button class="btn" id="admin-enter">Entrar</button>
+    </div>
+  </div>
+</main>
+<nav class="bottom-nav">
+  <a href="index.html">🏠 <span>Início</span></a>
+  <a href="index.html#produtos">🛍️ <span>Produtos</span></a>
+  <a href="carrinho.html">🛒 <span>Carrinho</span></a>
+  <a href="#top" class="active">👤 <span>Admin</span></a>
+</nav>
+<script>
+const ADMIN_PASSWORD = "pelson2025";
+function adminUI(){
+  const root = document.getElementById('admin-root');
+  root.innerHTML = `
+    <h3>Gerenciar Produtos</h3>
+    <div class="admin-form">
+      <input id="p-nome" placeholder="Nome do produto">
+      <input id="p-preco" type="number" placeholder="Preço (Kz)">
+      <input id="p-img" placeholder="URL/Imagem">
+      <select id="p-cat">
+        <option value="laptops">Laptops</option>
+        <option value="smartphones">Smartphones</option>
+        <option value="perfumes">Perfumes</option>
+        <option value="consoles">Consoles</option>
+        <option value="acessorios">Acessórios</option>
+      </select>
+      <button class="btn" id="p-add">Adicionar</button>
+    </div>
+    <div class="admin-grid" id="admin-list"></div>
+  `;
+  const getProducts = () => JSON.parse(localStorage.getItem('pelson_products')||'[]');
+  const setProducts = (d) => localStorage.setItem('pelson_products', JSON.stringify(d));
+  function render(){
+    const list = getProducts();
+    document.getElementById('admin-list').innerHTML = list.map(p=>`
+      <div class="admin-card">
+        <img src="${p.img}" alt="${p.nome}">
+        <h4>${p.nome}</h4>
+        <p><strong>Kz ${Number(p.preco).toLocaleString()}</strong></p>
+        <small>${p.cat||''}</small><br/>
+        <button onclick="(function(){ 
+          const data = JSON.parse(localStorage.getItem('pelson_products')||'[]').filter(x=>x.id!==${p.id}); 
+          localStorage.setItem('pelson_products', JSON.stringify(data)); 
+          location.reload();
+        })()" class="btn btn--sm">Remover</button>
+      </div>
+    `).join('');
+  }
+  document.getElementById('p-add').addEventListener('click',()=>{
+    const nome = document.getElementById('p-nome').value.trim();
+    const preco = Number(document.getElementById('p-preco').value||0);
+    const img = document.getElementById('p-img').value.trim() || 'img/laptop.png';
+    const cat = document.getElementById('p-cat').value;
+    if(!nome || !preco){ alert('Preencha nome e preço'); return; }
+    const data = getProducts();
+    const id = data.length ? Math.max(...data.map(x=>x.id))+1 : 1;
+    data.push({id,nome,preco,img,cat});
+    setProducts(data);
+    render();
+  });
+  render();
+}
+document.getElementById('admin-enter').addEventListener('click', ()=>{
+  const v = document.getElementById('admin-pass').value;
+  if(v === ADMIN_PASSWORD){ adminUI(); }
+  else alert('Senha incorreta');
+});
+</script>
+</body>
+</html>
